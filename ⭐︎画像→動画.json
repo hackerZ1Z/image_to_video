@@ -1,0 +1,208 @@
+{
+  "name": "⭐︎画像→動画",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b921115e-ac80-4d64-894c-7c288f606526",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "amount": 300
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        832,
+        0
+      ],
+      "id": "532c9080-b285-448b-b986-2e1856b85857",
+      "name": "Wait",
+      "webhookId": "9920d3ea-20f7-4b42-8509-f26b812cc60f"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0a51583a-d61b-4ce7-8f89-215e8d72c6c2",
+              "name": "coke ",
+              "value": "https://www.kakuyasu.co.jp/images/commodityExtention/00007951/00007951-main.jpg",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "58538006-e867-4ea0-aad0-c113c381ffab",
+      "name": "画像登録ノード"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "49a4219d-e2b3-44ae-b39c-538db91962ef",
+              "name": "video_prompt",
+              "value": "スタイル：リアルなUGC動画、スマートフォンで撮影したような自然な映像。広告感は一切なく、日常のワンシーンとして表現する。  被写体： 若くて清潔感のある綺麗な女性（20代前半〜後半）。ナチュラルメイク。都会的だが作り込みすぎない服装。  シーン構成： 夜遅く、仕事終わりの時間帯。 女性が一人で車を運転し、自宅に帰ってくる。 街灯や信号の光が車内に柔らかく差し込む。  自宅に到着し、部屋に入る。 照明は少し暗めで、夜の落ち着いた雰囲気。  女性が冷蔵庫を開ける。 冷蔵庫の中に、【指定された画像の商品】が自然に置かれている。  重要： ・使用する商品は「指定された画像そのもの」を使用する ・色、形、ロゴ、質感、デザインは一切変更しない ・ラベルや外観の改変は禁止  女性がその商品を手に取り、自然な動作で蓋を開ける。 一口飲んで、少し笑顔になり、リラックスしたトーンでこう発言する：  「コーラってやっぱり最高」  演技・トーン： 演技は自然で作為的でない。 独り言のようなリアルな口調。 UGCらしく、完璧すぎない自然さを重視。  カメラ： 手持ちスマホ視点、もしくは三脚固定のワンカット風。 軽い手ブレは許容。 過度なズームや演出はしない。  全体の雰囲気： 夜の静けさ、仕事終わりの解放感。 「帰宅後のご褒美」という感情が伝わる映像。",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "fce8545e-1234-42c2-b15c-d9a0b01083f4",
+      "name": "動画プロンプト"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/jobs/createTask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"sora-2-image-to-video\",\n  \"input\": {\n    \"prompt\": \"{{ $json.video_prompt }}\",\n    \"image_urls\": [\n      \"{{ $('画像登録ノード').item.json['coke '] }}\"\n    ],\n    \"aspect_ratio\": \"landscape\",\n    \"n_frames\": \"10\",\n    \"remove_watermark\": true\n  }\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        624,
+        0
+      ],
+      "id": "3f5cab04-39a2-411f-b12e-654d7b36f303",
+      "name": "動画生成ノード",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "TwGlIxgXUW0CO1vA",
+          "name": "Kie AI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "task_12345678"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "87e93b1d-89de-48c7-8a99-572170ed0f9d",
+      "name": "動画出力ノード"
+    },
+    {
+      "parameters": {
+        "content": "セットアップガイド\n\n\n以下の手順に従って、KIE.AI × n8n のワークフローを動かしてみましょう。\n\n⸻\n\n✅ Step 1：APIキーを取得する\n\nまずは Kie.ai￼ にアクセスし、APIキーの発行と支払い設定を行ってください。\n\n⸻\n\n✅ Step 2：リクエストの認証設定\n\nKie.ai￼ を呼び出している HTTP Request ノード（動画生成ノード） に、APIキーを設定します。\nGeneric Header Auth を作成し、以下のように設定してください。\n\t•\tName：Authorization\n\t•\tValue：Bearer YOUR_API_KEY\n\n\n⸻\n\n✅ Step 3：いざ実行！\n\n画像生成ノードに画像URLを入れましょう。\nSora 2 × n8n を使えば、様々な種類の動画自動生成が可能です。\n",
+        "height": 608,
+        "width": 624
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -688,
+        -160
+      ],
+      "id": "05345e4f-fd72-4e19-af7d-98d09e59c00e",
+      "name": "Sticky Note6"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "画像登録ノード",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "動画出力ノード",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "画像登録ノード": {
+      "main": [
+        [
+          {
+            "node": "動画プロンプト",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "動画プロンプト": {
+      "main": [
+        [
+          {
+            "node": "動画生成ノード",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "動画生成ノード": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "6b19f8e1-d438-4450-a5e7-e34cb24bbaa4",
+  "meta": {
+    "instanceId": "cc0db170f9e9e9e37569b52e15c003faaec698e311732e570b505b87cd809fbd"
+  },
+  "id": "Ek3KAhokbNY84aRp",
+  "tags": []
+}
